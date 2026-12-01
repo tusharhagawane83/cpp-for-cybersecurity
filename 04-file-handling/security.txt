@@ -1,0 +1,6 @@
+INFO: System started
+ALERT: Failed login from 192.168.1.10
+INFO: Firewall activated
+ALERT: Suspicious connection detected
+WARNING: High CPU usage
+INFO: Scan completed
