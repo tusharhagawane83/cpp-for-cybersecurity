@@ -1,5 +1,7 @@
-
-Failed login attempt from 192.168.1.10
-Suspicious process detected on workstation
-Unauthorized access attempt detected
-[2026-12-02 16:46:58] Failed login attempt from 192.168.1.10
+Failed login attempt from 192.168.1.25
+Suspicious process detected: unknown_service
+User logged in successfully from 192.168.1.30
+Unauthorized access attempt detected on server
+Suspicious process detected: hidden_task
+Failed login attempt from 10.0.0.15
+[2026-12-03 16:56:05] total events include 91 logs

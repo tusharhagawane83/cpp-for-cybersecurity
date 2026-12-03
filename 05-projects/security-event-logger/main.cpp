@@ -53,6 +53,48 @@ int main(){
 
     cout << "Security event recorded successfully!" << endl;
 
+    ifstream inputFile("security.txt");
+
+    if(!inputFile){
+    cout << "Error: Could not open the file" << endl;
+    return 1;
+    }else{
+    cout << "File opened successfully" << endl;
+    }
+
+    int totalEvents = 0;
+    int failedLogins = 0;
+    int suspiciousProcesses = 0;
+    int unauthorizedAccess = 0;
+    int totalSuspicious;
+    string line;
+
+   while(getline(inputFile,line)){
+   if(line.find("Failed login") != string::npos){
+   failedLogins++;
+   }
+
+   if(line.find("Suspicious process") != string::npos){
+   suspiciousProcesses++;
+   }
+
+   if(line.find("Unauthorized access") != string::npos){
+   unauthorizedAccess++;
+   }
+   totalEvents++;
+   }
+   totalSuspicious = failedLogins+suspiciousProcesses+unauthorizedAccess;
+
+   cout << "\n========== SECURITY REPORT ==========" << endl;
+   cout << "Total events:" << totalEvents <<endl;
+   cout << "Failed Logins:" << failedLogins << endl;
+   cout << "Suspicious process:"<< suspiciousProcesses <<endl;
+   cout << "Unauthorized access:" << unauthorizedAccess << endl;
+   cout << "Total Suspicious Events:" << totalSuspicious << endl;
+   cout << "====================================" << endl;
+
+   inputFile.close();
     return 0;
 }
+
 
