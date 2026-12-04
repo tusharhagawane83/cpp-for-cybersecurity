@@ -1,100 +1,125 @@
-
 #include<iostream>
 #include<string>
 #include<fstream>
 #include<chrono>
 #include<ctime>
 #include<iomanip>
-
+#include<limits>
 using namespace std;
 
 int main(){
+int choice;
 
-    // Open file in append mode
-    ofstream file("security.txt", ios::app);
+    do{
+          cout << "====== SECURITY TOOL ======"<< endl;
+        
+        cout <<"\n1. Record Security Event" << endl;
+        cout << "2. Analyze Security Logs" <<endl;
+        cout << "3. Exit" << endl;
 
-    // Check whether file opened successfully
-    if(!file){
-        cout << "Error: Could not open the file" << endl;
-        return 1;
-    }
+        cout << "\nEnter your choice:" << endl;
+        cin >> choice;
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-    cout << "File opened successfully!" << endl;
+        switch(choice){
+            case 1:{
+                // Open file in append mode
+                ofstream file("security.txt", ios::app);
 
-    // Get security event from user
-    string event;
+                // Check whether file opened successfully
+                if(!file){
+                    cout << "Error: Could not open the file" << endl;
+                    break;
+                }
 
-    cout << "Enter Security Event: ";
-    getline(cin, event);
+                cout << "File opened successfully!" << endl;
 
-    // Get current system time
-    auto now = chrono::system_clock::now();
+                // Get security event from user
+                string event;
 
-    // Convert system time
-    time_t currentTime = chrono::system_clock::to_time_t(now);
+                cout << "Enter Security Event: ";
+                getline(cin, event);
 
-    // Convert to local time
-    tm* localTime = localtime(&currentTime);
+                // Get current system time
+                auto now = chrono::system_clock::now();
 
-    // Write timestamp and event into file
-    if(localTime == nullptr){
-        cout << "Error: Could not obtain local time" << endl;
-        return 1;
-    }
+                // Convert system time
+                time_t currentTime = chrono::system_clock::to_time_t(now);
 
-    file << "["
-         << put_time(localTime, "%Y-%m-%d %H:%M:%S")
-         << "] "
-         << event
-         << endl;
+                // Convert to local time
+                tm* localTime = localtime(&currentTime);
 
-    // Close file
-    file.close();
+                // Write timestamp and event into file
+                if(localTime == nullptr){
+                    cout << "Error: Could not obtain local time" << endl;
+                    break;
+                }
 
-    cout << "Security event recorded successfully!" << endl;
+                file << "["
+                     << put_time(localTime, "%Y-%m-%d %H:%M:%S")
+                     << "] "
+                     << event
+                     << endl;
 
-    ifstream inputFile("security.txt");
+                // Close file
+                file.close();
 
-    if(!inputFile){
-    cout << "Error: Could not open the file" << endl;
-    return 1;
-    }else{
-    cout << "File opened successfully" << endl;
-    }
+                cout << "Security event recorded successfully!" << endl;
+                break;
+            }
+            case 2:{
+                ifstream inputFile("security.txt");
 
-    int totalEvents = 0;
-    int failedLogins = 0;
-    int suspiciousProcesses = 0;
-    int unauthorizedAccess = 0;
-    int totalSuspicious;
-    string line;
+                if(!inputFile){
+                    cout << "Error: Could not open the file" << endl;
+                    break;
+                }else{
+                    cout << "File opened successfully" << endl;
+                
+                int totalEvents = 0;
+                int failedLogins = 0;
+                int suspiciousProcesses = 0;
+                int unauthorizedAccess = 0;
+                int totalSuspicious;
+                string line;
 
-   while(getline(inputFile,line)){
-   if(line.find("Failed login") != string::npos){
-   failedLogins++;
-   }
+               while(getline(inputFile,line)){
+               if(line.find("Failed login") != string::npos){
+               failedLogins++;
+               }
 
-   if(line.find("Suspicious process") != string::npos){
-   suspiciousProcesses++;
-   }
+               if(line.find("Suspicious process") != string::npos){
+                   suspiciousProcesses++;
+               }
 
-   if(line.find("Unauthorized access") != string::npos){
-   unauthorizedAccess++;
-   }
-   totalEvents++;
-   }
-   totalSuspicious = failedLogins+suspiciousProcesses+unauthorizedAccess;
+               if(line.find("Unauthorized access") != string::npos){
+                   unauthorizedAccess++;
+               }
+               totalEvents++;
+               }
+                   totalSuspicious = failedLogins+suspiciousProcesses+unauthorizedAccess;
 
-   cout << "\n========== SECURITY REPORT ==========" << endl;
-   cout << "Total events:" << totalEvents <<endl;
-   cout << "Failed Logins:" << failedLogins << endl;
-   cout << "Suspicious process:"<< suspiciousProcesses <<endl;
-   cout << "Unauthorized access:" << unauthorizedAccess << endl;
-   cout << "Total Suspicious Events:" << totalSuspicious << endl;
-   cout << "====================================" << endl;
+               cout << "\n========== SECURITY REPORT ==========" << endl;
+               cout << "Total events:" << totalEvents <<endl;
+               cout << "Failed Logins:" << failedLogins << endl;
+               cout << "Suspicious process:"<< suspiciousProcesses <<endl;
+               cout << "Unauthorized access:" << unauthorizedAccess << endl;
+               cout << "Total Suspicious Events:" << totalSuspicious << endl;
+               cout << "====================================" << endl;
 
-   inputFile.close();
-    return 0;
+               inputFile.close();
+                }
+            break;
+            }
+            case 3:{
+                cout << "Exiting..." << endl;
+                    break;
+            }
+            default:{
+                cout << "Invalid choice" << endl;
+            }
+        }
+    }while(choice != 3);            
+                return 0;
 }
-
 
