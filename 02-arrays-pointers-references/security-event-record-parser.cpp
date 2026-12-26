@@ -3,42 +3,42 @@
 #include<sstream>
 using namespace std;
 
-int main(){
-    string records;
-
-    cout << "Insert an Record: ";
-    getline(cin, records);
-
-    stringstream ss(records);
-
-    int severity,failedAttempts;
+struct SecurityEvent{
+    int severity;
+    int failedAttempts;
     string sourceIP;
+};
 
+bool parseRecord(const string &record,SecurityEvent &event){
+    stringstream ss(record);
+
+    int severity;
+    int failedAttempts;
+    string sourceIP;
+    
     if(!(ss >> severity >> failedAttempts >> sourceIP)){
-        cout << "Extraction Failed: ";
-        return 1;
+        return false;
     }
-
-    ss >> ws;
+       ss >> ws;
 
     if(!ss.eof()){
         cout << "Extra Characters Detected!" << endl;
-        return 1;
+        return false;
     }
 
     if (sourceIP.empty() || sourceIP.back() == '.') {
     cout << "Invalid IPv4 address!" << endl;
-    return 1;
+    return false;
     }
     
     if(severity < 1 || severity > 10){
         cout << "Invalid Severity! " << endl;
-        return 1;
+        return false;
     }
 
     if(failedAttempts < 0 || failedAttempts > 1000){
         cout << "Invalid Failed Attempts! " << endl;
-        return 1;
+        return false;
     }
 
     stringstream ipStream(sourceIP);
@@ -52,31 +52,48 @@ int main(){
 
         if(!(octetStream >> octetValue)){
             cout << "Invalid IP octet." << endl;
-            return 1;
+            return false;
         }
 
         if(!octetStream.eof()){
             cout << "Invalid IP Octet." << endl;
-            return 1;
+            return false;
         }
         
         if(octetValue < 0 || octetValue > 255){
             cout << "Invalid sourceIP!";
-            return 1;
+            return false;
         }
         octetCount++;
     }
 
     if(octetCount != 4){
         cout << "Invalid IPV4 format." << endl;
-        return 1;
+        return false;
     }
 
-    cout << "Extraction Successful! " << endl;
-    cout << "Severity:" << severity << endl;
-    cout << "Failed Attempts: " << failedAttempts << endl;
-    cout << "Source IP: " << sourceIP << endl;
-    cout << "Total Octets: " << octetCount << endl;
-    
-    return 0;
+    event.severity = severity;
+    event.failedAttempts = failedAttempts;
+    event.sourceIP = sourceIP;
+
+    return true;
+}
+
+int main(){
+    string record;
+    SecurityEvent event;
+
+    cout << "Enter an record: ";
+    getline(cin, record);
+
+    if(parseRecord(record,event)){
+        cout << "Record parsed Successfully" << endl;
+        cout << "Severity: " << event.severity << endl;
+        cout << "Failed Attempts: " << event.failedAttempts << endl;
+        cout << "Source IP: " << event.sourceIP << endl;
+    }
+    else{
+        cout << "Invalid record" << endl;
+    }
+    return 0; 
 }
