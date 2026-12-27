@@ -1,6 +1,7 @@
 #include<iostream>
 #include<string>
 #include<sstream>
+#include<cctype>
 using namespace std;
 
 struct SecurityEvent{
@@ -9,7 +10,15 @@ struct SecurityEvent{
     string sourceIP;
 };
 
-bool parseRecord(const string &record,SecurityEvent &event){
+enum class ParseStatus {
+    Success,
+    InvalidFormat,
+    InvalidSeverity,
+    InvalidAttempts,
+    InvalidIPAddress
+};
+
+ParseStatus parseRecord(const string &record,SecurityEvent &event){
     stringstream ss(record);
 
     int severity;
@@ -17,28 +26,24 @@ bool parseRecord(const string &record,SecurityEvent &event){
     string sourceIP;
     
     if(!(ss >> severity >> failedAttempts >> sourceIP)){
-        return false;
+        return ParseStatus::InvalidFormat;
     }
        ss >> ws;
 
     if(!ss.eof()){
-        cout << "Extra Characters Detected!" << endl;
-        return false;
+        return ParseStatus::InvalidFormat;
     }
 
     if (sourceIP.empty() || sourceIP.back() == '.') {
-    cout << "Invalid IPv4 address!" << endl;
-    return false;
+    return ParseStatus::InvalidIPAddress;
     }
     
     if(severity < 1 || severity > 10){
-        cout << "Invalid Severity! " << endl;
-        return false;
+        return ParseStatus::InvalidSeverity;
     }
 
     if(failedAttempts < 0 || failedAttempts > 1000){
-        cout << "Invalid Failed Attempts! " << endl;
-        return false;
+        return ParseStatus::InvalidAttempts;
     }
 
     stringstream ipStream(sourceIP);
@@ -47,53 +52,114 @@ bool parseRecord(const string &record,SecurityEvent &event){
 
     while(getline(ipStream,octet,'.')){
 
-        stringstream octetStream(octet);
+            //for checking + in the input by chance
+        for (char ch : octet) {
+            if (!isdigit(static_cast<unsigned char>(ch))) {
+                return ParseStatus::InvalidIPAddress;
+            }
+        }
+
         int octetValue;
 
-        if(!(octetStream >> octetValue)){
-            cout << "Invalid IP octet." << endl;
-            return false;
+        try {
+            octetValue = stoi(octet);
+        }
+        catch (const invalid_argument&) {
+            return ParseStatus::InvalidIPAddress;
+        }
+        catch (const out_of_range&) {
+            return ParseStatus::InvalidIPAddress;
         }
 
-        if(!octetStream.eof()){
-            cout << "Invalid IP Octet." << endl;
-            return false;
+        if (octet.length() > 1 && octet[0] == '0') {
+            return ParseStatus::InvalidIPAddress;
         }
-        
+
         if(octetValue < 0 || octetValue > 255){
-            cout << "Invalid sourceIP!";
-            return false;
+            return ParseStatus::InvalidIPAddress;
         }
         octetCount++;
     }
 
     if(octetCount != 4){
-        cout << "Invalid IPV4 format." << endl;
-        return false;
+        return ParseStatus::InvalidIPAddress;
     }
 
     event.severity = severity;
     event.failedAttempts = failedAttempts;
     event.sourceIP = sourceIP;
 
-    return true;
+    return ParseStatus::Success;
 }
 
 int main(){
-    string record;
+
+    string records[] = {
+    "8 12 192.168.001.010",
+    "8 12 192.168.0.10",
+    "8 12 192.168.00.10",
+    "8 12 192.168.1.10"
+    };
+    
     SecurityEvent event;
+    
+    int validCount = 0;
+    int invalidCount = 0;
+    int invalidFormatCount = 0;
+    int invalidSeverityCount = 0;
+    int invalidAttemptsCount = 0;
+    int invalidIPAddressCount = 0;
+    int unknownErrorCount = 0;
 
-    cout << "Enter an record: ";
-    getline(cin, record);
-
-    if(parseRecord(record,event)){
+    for(const string &record : records){ 
+    ParseStatus status = parseRecord(record,event);
+    
+    switch (status) {
+    case ParseStatus::Success:
         cout << "Record parsed Successfully" << endl;
         cout << "Severity: " << event.severity << endl;
         cout << "Failed Attempts: " << event.failedAttempts << endl;
         cout << "Source IP: " << event.sourceIP << endl;
+        validCount++;
+        break;
+
+    case ParseStatus::InvalidFormat:
+        cout << "Invalid Input Format!" << endl;
+        invalidFormatCount++;
+        break;
+
+    case ParseStatus::InvalidSeverity:
+        cout << "Invalid Severity Alert! " << endl;
+        invalidSeverityCount++;
+        break;
+
+    case ParseStatus::InvalidAttempts:
+        cout << "Invalid Total Attempts! " << endl;
+        invalidAttemptsCount++;
+        break;
+
+    case ParseStatus::InvalidIPAddress:
+        cout << "Invalid IP Address! " << endl;
+        invalidIPAddressCount++;
+        break;
+    default:
+        cout << "Unknown parsing error!" << endl;
+        unknownErrorCount++;
+        break;
+}
     }
-    else{
-        cout << "Invalid record" << endl;
-    }
+
+    invalidCount = invalidAttemptsCount+invalidFormatCount+invalidIPAddressCount+invalidSeverityCount+unknownErrorCount;
+    
+    cout << endl;
+    cout << "Valid Count: " << validCount << endl;
+    cout << "Invalid Format Count: " << invalidFormatCount << endl;
+    cout << "Invalid Severity Count: " << invalidSeverityCount << endl;
+    cout << "Invalid Attempts Count: " << invalidAttemptsCount << endl;
+    cout << "Invalid IP address Count: " << invalidIPAddressCount << endl;
+    cout << "Unknown Error Count: " << unknownErrorCount << endl;
+    cout << endl;
+    cout << "Total Invalid Count: " << invalidCount << endl;
+    
     return 0; 
 }
