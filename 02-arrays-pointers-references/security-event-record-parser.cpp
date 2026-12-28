@@ -2,6 +2,9 @@
 #include<string>
 #include<sstream>
 #include<cctype>
+#include<fstream>
+#include<stdexcept>
+#include<vector>
 using namespace std;
 
 struct SecurityEvent{
@@ -18,8 +21,8 @@ enum class ParseStatus {
     InvalidIPAddress
 };
 
-ParseStatus parseRecord(const string &record,SecurityEvent &event){
-    stringstream ss(record);
+ParseStatus parseRecord(const string &line,SecurityEvent &event){
+    stringstream ss(line);
 
     int severity;
     int failedAttempts;
@@ -94,15 +97,12 @@ ParseStatus parseRecord(const string &record,SecurityEvent &event){
 
 int main(){
 
-    string records[] = {
-    "8 12 192.168.001.010",
-    "8 12 192.168.0.10",
-    "8 12 192.168.00.10",
-    "8 12 192.168.1.10"
-    };
+    vector<int> invalidLineNumbers;
     
-    SecurityEvent event;
-    
+    ifstream file("security.log");
+
+    string line;
+
     int validCount = 0;
     int invalidCount = 0;
     int invalidFormatCount = 0;
@@ -110,9 +110,16 @@ int main(){
     int invalidAttemptsCount = 0;
     int invalidIPAddressCount = 0;
     int unknownErrorCount = 0;
+    int lineNumber = 0;
 
-    for(const string &record : records){ 
-    ParseStatus status = parseRecord(record,event);
+    if(file.is_open()){
+        while(getline(file, line)){
+
+    lineNumber++;
+    
+    SecurityEvent event;
+    
+    ParseStatus status = parseRecord(line,event);
     
     switch (status) {
     case ParseStatus::Success:
@@ -147,10 +154,13 @@ int main(){
         unknownErrorCount++;
         break;
 }
-    }
+            if (status != ParseStatus::Success) {
+                    invalidLineNumbers.push_back(lineNumber);
+            }
+        }
 
     invalidCount = invalidAttemptsCount+invalidFormatCount+invalidIPAddressCount+invalidSeverityCount+unknownErrorCount;
-    
+      
     cout << endl;
     cout << "Valid Count: " << validCount << endl;
     cout << "Invalid Format Count: " << invalidFormatCount << endl;
@@ -160,6 +170,18 @@ int main(){
     cout << "Unknown Error Count: " << unknownErrorCount << endl;
     cout << endl;
     cout << "Total Invalid Count: " << invalidCount << endl;
-    
-    return 0; 
+
+        cout << "\nInvalid records found on lines: ";
+
+        for (int number : invalidLineNumbers) {
+            cout << number << " ";
+        }
+
+    cout << endl;
+    }
+    else{
+        cout << "Couldn't open the file!" << endl;
+    }
+    file.close();
+        return 0;   
 }
