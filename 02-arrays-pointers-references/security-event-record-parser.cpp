@@ -95,6 +95,41 @@ ParseStatus parseRecord(const string &line,SecurityEvent &event){
     return ParseStatus::Success;
 }
 
+void displayReport(
+    ostream& output,
+    int validCount,
+    int invalidFormatCount,
+    int invalidSeverityCount,
+    int invalidAttemptsCount,
+    int invalidIPAddressCount,
+    int unknownErrorCount,
+    const vector<int> &invalidLineNumbers
+){
+
+    int invalidCount = invalidFormatCount
+                 + invalidSeverityCount
+                 + invalidAttemptsCount
+                 + invalidIPAddressCount
+                 + unknownErrorCount;
+
+    output << endl;
+    output << "Valid Count: " << validCount << endl;
+    output << "Invalid Format Count: " << invalidFormatCount << endl;
+    output << "Invalid Severity Count: " << invalidSeverityCount << endl;
+    output << "Invalid Attempts Count: " << invalidAttemptsCount << endl;
+    output << "Invalid IP address Count: " << invalidIPAddressCount << endl;
+    output << "Unknown Error Count: " << unknownErrorCount << endl;
+    output << endl;
+
+    output << "Total Invalid Count: " << invalidCount << endl;
+        output << "\nInvalid records found on lines: ";
+
+        for (int number : invalidLineNumbers) {
+            output << number << " " ;
+        }
+    output << endl;
+}
+
 int main(){
 
     vector<int> invalidLineNumbers;
@@ -104,7 +139,6 @@ int main(){
     string line;
 
     int validCount = 0;
-    int invalidCount = 0;
     int invalidFormatCount = 0;
     int invalidSeverityCount = 0;
     int invalidAttemptsCount = 0;
@@ -158,30 +192,37 @@ int main(){
                     invalidLineNumbers.push_back(lineNumber);
             }
         }
-
-    invalidCount = invalidAttemptsCount+invalidFormatCount+invalidIPAddressCount+invalidSeverityCount+unknownErrorCount;
-      
-    cout << endl;
-    cout << "Valid Count: " << validCount << endl;
-    cout << "Invalid Format Count: " << invalidFormatCount << endl;
-    cout << "Invalid Severity Count: " << invalidSeverityCount << endl;
-    cout << "Invalid Attempts Count: " << invalidAttemptsCount << endl;
-    cout << "Invalid IP address Count: " << invalidIPAddressCount << endl;
-    cout << "Unknown Error Count: " << unknownErrorCount << endl;
-    cout << endl;
-    cout << "Total Invalid Count: " << invalidCount << endl;
-
-        cout << "\nInvalid records found on lines: ";
-
-        for (int number : invalidLineNumbers) {
-            cout << number << " ";
-        }
-
-    cout << endl;
     }
     else{
-        cout << "Couldn't open the file!" << endl;
+        cout << "File couldn't be opened" << endl;
+        return 1;
     }
-    file.close();
+   file.close();
+
+ofstream reportFile("security-report.txt", ios::trunc);
+    
+displayReport(cout,validCount,invalidFormatCount,invalidSeverityCount,invalidAttemptsCount,invalidIPAddressCount,unknownErrorCount,invalidLineNumbers);
+    
+ if (reportFile.is_open()) {
+    displayReport(reportFile, validCount,
+                  invalidFormatCount,
+                  invalidSeverityCount,
+                  invalidAttemptsCount,
+                  invalidIPAddressCount,
+                  unknownErrorCount,
+                  invalidLineNumbers);
+
+    reportFile.close();
+
+    if (reportFile) {
+        cout << "Report saved successfully!" << endl;
+    }
+    else {
+        cout << "WARNING: Report writing failed!" << endl;
+    }
+}
+else {
+    cout << "WARNING: Couldn't save the report!" << endl;
+}
         return 0;   
 }
